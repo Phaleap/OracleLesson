@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OracleDB — Master Oracle Database</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #C0392B;
+    --red-dark: #922B21;
+    --red-light: #E74C3C;
+    --orange: #E67E22;
+    --cream: #FAF7F2;
+    --ink: #1A0A00;
+    --ink2: #3D1F0A;
+    --ink3: #6B3A1F;
+    --muted: #A07050;
+    --border: rgba(26,10,0,0.12);
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Syne', sans-serif;
+    --serif: 'Instrument Serif', serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--cream);
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  /* ─── NOISE TEXTURE OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 48px;
+    height: 64px;
+    background: rgba(250,247,242,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: var(--sans);
+    font-weight: 800;
+    font-size: 20px;
+    color: var(--red);
+    letter-spacing: -0.5px;
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--ink); }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink3);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--red); }
+  .nav-cta {
+    background: var(--red);
+    color: white !important;
+    padding: 8px 20px;
+    border-radius: 4px;
+    font-size: 12px !important;
+    transition: background 0.2s !important;
+  }
+  .nav-cta:hover { background: var(--red-dark) !important; color: white !important; }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 80px 48px 48px;
+    gap: 64px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 80% at 60% 40%, rgba(192,57,43,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-grid-line {
+    position: absolute;
+    top: 0; bottom: 0;
+    left: 50%;
+    width: 1px;
+    background: var(--border);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 32px;
+    height: 1px;
+    background: var(--red);
+  }
+  h1 {
+    font-family: var(--sans);
+    font-size: clamp(52px, 7vw, 88px);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -3px;
+    color: var(--ink);
+    margin-bottom: 28px;
+  }
+  h1 em {
+    font-family: var(--serif);
+    font-style: italic;
+    color: var(--red);
+    letter-spacing: -2px;
+  }
+  .hero-desc {
+    font-size: 17px;
+    color: var(--ink3);
+    line-height: 1.7;
+    max-width: 440px;
+    margin-bottom: 40px;
+    font-weight: 400;
+  }
+  .hero-actions { display: flex; gap: 16px; align-items: center; }
+  .btn-primary {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 14px 32px;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .btn-primary:hover { background: var(--red); transform: translateY(-1px); }
+  .btn-secondary {
+    color: var(--ink3);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    padding: 14px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.2s;
+  }
+  .btn-secondary:hover { color: var(--red); }
+  .btn-secondary::after { content: '→'; }
+
+  /* Hero right panel */
+  .hero-right { position: relative; }
+  .hero-code-card {
+    background: var(--ink);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 32px 80px rgba(26,10,0,0.25), 0 4px 12px rgba(26,10,0,0.15);
+    transform: rotate(1.5deg);
+    transition: transform 0.4s;
+  }
+  .hero-code-card:hover { transform: rotate(0deg); }
+  .code-header {
+    background: var(--ink2);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: rgba(250,247,242,0.4);
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #FF5F57; }
+  .dot-y { background: #FFBD2E; }
+  .dot-g { background: #28C840; }
+  .code-body {
+    padding: 24px 28px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.8;
+    color: rgba(250,247,242,0.85);
+  }
+  .kw { color: #E06C75; }
+  .fn { color: #61AFEF; }
+  .str { color: #98C379; }
+  .cm { color: rgba(250,247,242,0.3); font-style: italic; }
+  .num { color: #D19A66; }
+
+  .hero-badge {
+    position: absolute;
+    bottom: -20px;
+    left: -20px;
+    background: var(--red);
+    color: white;
+    padding: 16px 20px;
+    transform: rotate(-3deg);
+    font-family: var(--sans);
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    box-shadow: 0 8px 24px rgba(192,57,43,0.4);
+  }
+  .hero-badge span { display: block; font-size: 22px; font-weight: 800; }
+
+  /* ─── STATS BAR ─── */
+  .stats-bar {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    padding: 0 48px;
+    background: white;
+  }
+  .stat-item {
+    flex: 1;
+    padding: 28px 32px;
+    border-right: 1px solid var(--border);
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-number {
+    font-size: 40px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1;
+    letter-spacing: -2px;
+  }
+  .stat-number span { color: var(--red); }
+  .stat-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  /* ─── SECTION COMMON ─── */
+  section { padding: 100px 48px; }
+  .section-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 16px;
+  }
+  h2 {
+    font-size: clamp(36px, 5vw, 60px);
+    font-weight: 800;
+    letter-spacing: -2px;
+    color: var(--ink);
+    line-height: 1;
+    margin-bottom: 16px;
+  }
+  h2 em {
+    font-family: var(--serif);
+    font-style: italic;
+    color: var(--red);
+  }
+  .section-desc {
+    font-size: 16px;
+    color: var(--ink3);
+    line-height: 1.7;
+    max-width: 520px;
+  }
+
+  /* ─── ROADMAP ─── */
+  .roadmap-section { background: var(--cream); }
+  .roadmap-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: end;
+    margin-bottom: 64px;
+  }
+  .stages {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    position: relative;
+  }
+  .stage {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    align-items: stretch;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .stage-num {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    background: rgba(26,10,0,0.04);
+    letter-spacing: 0.05em;
+    border-right: 2px solid transparent;
+    transition: all 0.25s;
+    padding: 20px 0;
+  }
+  .stage-content {
+    padding: 20px 28px;
+    background: white;
+    border-left: none;
+    transition: all 0.25s;
+  }
+  .stage:hover .stage-content,
+  .stage.active .stage-content { background: var(--ink); }
+  .stage:hover .stage-num,
+  .stage.active .stage-num { background: var(--red); color: white; border-color: var(--red); }
+  .stage-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+    transition: color 0.25s;
+  }
+  .stage:hover .stage-title,
+  .stage.active .stage-title { color: var(--cream); }
+  .stage-sub {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    transition: color 0.25s;
+  }
+  .stage:hover .stage-sub,
+  .stage.active .stage-sub { color: rgba(250,247,242,0.5); }
+  .stage-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .pill {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    background: rgba(192,57,43,0.1);
+    color: var(--red-dark);
+    font-weight: 500;
+    transition: all 0.25s;
+  }
+  .stage:hover .pill,
+  .stage.active .pill {
+    background: rgba(250,247,242,0.12);
+    color: rgba(250,247,242,0.7);
+  }
+
+  /* Stage detail panel */
+  .stage-detail {
+    position: sticky;
+    top: 80px;
+    background: var(--ink);
+    color: var(--cream);
+    padding: 40px;
+    border-radius: 4px;
+    min-height: 400px;
+    align-self: start;
+  }
+  .detail-stage-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--red-light);
+    margin-bottom: 12px;
+  }
+  .detail-title {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 16px;
+    line-height: 1.1;
+  }
+  .detail-desc {
+    font-size: 14px;
+    color: rgba(250,247,242,0.65);
+    line-height: 1.8;
+    margin-bottom: 28px;
+  }
+  .detail-topics { list-style: none; }
+  .detail-topics li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(250,247,242,0.08);
+    font-size: 14px;
+    color: rgba(250,247,242,0.8);
+    line-height: 1.5;
+  }
+  .detail-topics li::before {
+    content: '→';
+    color: var(--red-light);
+    font-family: var(--mono);
+    font-size: 12px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .roadmap-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: start;
+  }
+
+  /* ─── MODULES / LESSONS ─── */
+  .modules-section { background: white; }
+  .modules-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 56px;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+  .modules-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+  .module-card {
+    background: var(--cream);
+    padding: 36px 32px;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .module-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--red);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s;
+  }
+  .module-card:hover { background: var(--ink); }
+  .module-card:hover::before { transform: scaleX(1); }
+  .module-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+    transition: color 0.25s;
+  }
+  .module-card:hover .module-num { color: rgba(250,247,242,0.4); }
+  .module-title {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    color: var(--ink);
+    margin-bottom: 10px;
+    transition: color 0.25s;
+    line-height: 1.2;
+  }
+  .module-card:hover .module-title { color: var(--cream); }
+  .module-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    transition: color 0.25s;
+    margin-bottom: 20px;
+  }
+  .module-card:hover .module-desc { color: rgba(250,247,242,0.5); }
+  .module-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .module-level {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-weight: 500;
+    transition: all 0.25s;
+  }
+  .level-beginner { background: rgba(46,204,113,0.12); color: #1A8A4A; }
+  .level-intermediate { background: rgba(230,126,34,0.12); color: #B7610A; }
+  .level-advanced { background: rgba(192,57,43,0.12); color: var(--red-dark); }
+  .module-card:hover .module-level {
+    background: rgba(250,247,242,0.12);
+    color: rgba(250,247,242,0.6);
+  }
+  .module-arrow {
+    font-size: 18px;
+    color: var(--muted);
+    transition: all 0.25s;
+  }
+  .module-card:hover .module-arrow { color: var(--red-light); transform: translateX(4px); }
+
+  /* ─── CODE EXAMPLES ─── */
+  .examples-section { background: var(--ink); color: var(--cream); }
+  .examples-section .section-tag { color: var(--red-light); }
+  .examples-section h2 { color: var(--cream); }
+  .examples-section .section-desc { color: rgba(250,247,242,0.6); }
+  .examples-header { margin-bottom: 56px; }
+  .examples-tabs {
+    display: flex;
+    gap: 2px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 10px 20px;
+    letter-spacing: 0.06em;
+    background: rgba(250,247,242,0.06);
+    color: rgba(250,247,242,0.5);
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { background: rgba(250,247,242,0.12); color: rgba(250,247,242,0.85); }
+  .tab-btn.active { background: var(--red); color: white; }
+  .code-example {
+    display: none;
+    background: rgba(0,0,0,0.3);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .code-example.active { display: block; }
+  .code-ex-header {
+    background: rgba(255,255,255,0.06);
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: rgba(250,247,242,0.4);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .code-ex-title { color: rgba(250,247,242,0.7); font-weight: 500; }
+  pre {
+    padding: 28px 32px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.9;
+    overflow-x: auto;
+    color: rgba(250,247,242,0.82);
+  }
+  .code-note {
+    padding: 16px 32px;
+    background: rgba(192,57,43,0.12);
+    border-left: 3px solid var(--red);
+    font-size: 13px;
+    color: rgba(250,247,242,0.6);
+    font-style: italic;
+  }
+  .examples-grid {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 48px;
+    align-items: start;
+  }
+
+  /* ─── CHEATSHEET ─── */
+  .cheatsheet-section { background: var(--cream); }
+  .cheat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2px;
+    margin-top: 56px;
+  }
+  .cheat-card {
+    background: white;
+    padding: 32px;
+  }
+  .cheat-title {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--red);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .cheat-icon {
+    width: 24px;
+    height: 24px;
+    background: var(--red);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .cheat-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    align-items: start;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .cheat-row:last-child { border-bottom: none; }
+  .cheat-sqlserver {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    background: rgba(26,10,0,0.04);
+    padding: 4px 8px;
+    border-radius: 3px;
+  }
+  .cheat-oracle {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--red-dark);
+    background: rgba(192,57,43,0.07);
+    padding: 4px 8px;
+    border-radius: 3px;
+    font-weight: 500;
+  }
+  .cheat-header-labels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .cheat-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 8px;
+  }
+
+  /* ─── RESOURCES ─── */
+  .resources-section { background: white; }
+  .resources-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 56px;
+  }
+  .resource-card {
+    padding: 36px 32px;
+    background: var(--cream);
+    transition: all 0.25s;
+    cursor: pointer;
+  }
+  .resource-card:hover { background: var(--red); }
+  .resource-icon {
+    width: 48px;
+    height: 48px;
+    background: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 20px;
+    border-radius: 4px;
+    transition: all 0.25s;
+  }
+  .resource-card:hover .resource-icon { background: rgba(0,0,0,0.25); }
+  .resource-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 8px;
+    letter-spacing: -0.2px;
+    transition: color 0.25s;
+  }
+  .resource-card:hover .resource-title { color: white; }
+  .resource-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    transition: color 0.25s;
+  }
+  .resource-card:hover .resource-desc { color: rgba(255,255,255,0.75); }
+  .resource-link {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--red);
+    margin-top: 16px;
+    font-weight: 500;
+    transition: color 0.25s;
+  }
+  .resource-card:hover .resource-link { color: rgba(255,255,255,0.9); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--ink);
+    color: rgba(250,247,242,0.5);
+    padding: 60px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 24px;
+    border-top: 1px solid rgba(250,247,242,0.08);
+  }
+  .footer-logo {
+    font-family: var(--sans);
+    font-weight: 800;
+    font-size: 18px;
+    color: white;
+    letter-spacing: -0.5px;
+  }
+  .footer-logo span { color: var(--red-light); }
+  .footer-text {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+  }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: rgba(250,247,242,0.4);
+    text-decoration: none;
+    transition: color 0.2s;
+    letter-spacing: 0.06em;
+  }
+  .footer-links a:hover { color: var(--red-light); }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero-left > * {
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero-left > *:nth-child(1) { animation-delay: 0.1s; }
+  .hero-left > *:nth-child(2) { animation-delay: 0.2s; }
+  .hero-left > *:nth-child(3) { animation-delay: 0.3s; }
+  .hero-left > *:nth-child(4) { animation-delay: 0.4s; }
+  .hero-right { animation: fadeUp 0.7s 0.35s ease both; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    nav { padding: 0 24px; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; padding: 100px 24px 48px; }
+    .hero-right { display: none; }
+    section { padding: 72px 24px; }
+    .roadmap-grid { grid-template-columns: 1fr; }
+    .modules-grid { grid-template-columns: 1fr 1fr; }
+    .cheat-grid { grid-template-columns: 1fr; }
+    .resources-grid { grid-template-columns: 1fr 1fr; }
+    .examples-grid { grid-template-columns: 1fr; }
+    .stats-bar { flex-wrap: wrap; padding: 0 24px; }
+    .stat-item { border-right: none; border-bottom: 1px solid var(--border); flex: 1 1 50%; }
+    footer { padding: 40px 24px; }
+    .roadmap-header { grid-template-columns: 1fr; }
+    .modules-header { flex-direction: column; align-items: flex-start; }
+  }
+  @media (max-width: 600px) {
+    .modules-grid { grid-template-columns: 1fr; }
+    .resources-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Oracle<span>DB</span></a>
+  <ul class="nav-links">
+    <li><a href="#roadmap">Roadmap</a></li>
+    <li><a href="#modules">Modules</a></li>
+    <li><a href="#examples">Examples</a></li>
+    <li><a href="#cheatsheet">Cheatsheet</a></li>
+    <li><a href="#resources" class="nav-cta">Resources</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-line"></div>
+  <div class="hero-left">
+    <div class="hero-eyebrow">Oracle Database Mastery</div>
+    <h1>Master <em>Oracle</em> from scratch</h1>
+    <p class="hero-desc">A structured learning path for SQL Server developers moving to Oracle — covering PL/SQL, architecture, performance tuning, and real-world patterns.</p>
+    <div class="hero-actions">
+      <a href="#roadmap" class="btn-primary">Start Learning</a>
+      <a href="#cheatsheet" class="btn-secondary">SQL Server → Oracle</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-code-card">
+      <div class="code-header">
+        <div class="dot dot-r"></div>
+        <div class="dot dot-y"></div>
+        <div class="dot dot-g"></div>
+        &nbsp; oracle_basics.sql
+      </div>
+      <div class="code-body">
+        <div><span class="cm">-- Oracle vs SQL Server: row limiting</span></div>
+        <div><span class="cm">-- SQL Server:</span></div>
+        <div><span class="kw">SELECT</span> <span class="kw">TOP</span> <span class="num">10</span> * <span class="kw">FROM</span> employees;</div>
+        <br>
+        <div><span class="cm">-- Oracle (modern, preferred):</span></div>
+        <div><span class="kw">SELECT</span> * <span class="kw">FROM</span> employees</div>
+        <div>&nbsp;&nbsp;<span class="fn">FETCH FIRST</span> <span class="num">10</span> <span class="fn">ROWS ONLY</span>;</div>
+        <br>
+        <div><span class="cm">-- PL/SQL block structure:</span></div>
+        <div><span class="kw">DECLARE</span></div>
+        <div>&nbsp;&nbsp;v_name <span class="fn">VARCHAR2</span>(<span class="num">100</span>);</div>
+        <div><span class="kw">BEGIN</span></div>
+        <div>&nbsp;&nbsp;<span class="kw">SELECT</span> last_name <span class="kw">INTO</span> v_name</div>
+        <div>&nbsp;&nbsp;<span class="kw">FROM</span> employees</div>
+        <div>&nbsp;&nbsp;<span class="kw">WHERE</span> employee_id = <span class="num">100</span>;</div>
+        <div>&nbsp;&nbsp;<span class="fn">DBMS_OUTPUT</span>.put_line(v_name);</div>
+        <div><span class="kw">END</span>;</div>
+        <div><span class="kw">/</span></div>
+      </div>
+    </div>
+    <div class="hero-badge">
+      <span>6</span> Learning Stages
+    </div>
+  </div>
+</section>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-number">6<span>+</span></div>
+    <div class="stat-label">Core Stages</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-number">18<span>+</span></div>
+    <div class="stat-label">Modules</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-number">50<span>+</span></div>
+    <div class="stat-label">Code Examples</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-number">100<span>%</span></div>
+    <div class="stat-label">Free to learn</div>
+  </div>
+</div>
+
+<!-- ROADMAP -->
+<section class="roadmap-section" id="roadmap">
+  <div class="roadmap-header">
+    <div>
+      <div class="section-tag">Learning Path</div>
+      <h2>Your <em>roadmap</em></h2>
+    </div>
+    <p class="section-desc">Six stages built for developers who already know SQL Server. Each stage unlocks the next — build momentum from day one.</p>
+  </div>
+
+  <div class="roadmap-grid">
+    <div class="stages" id="stageList">
+      <div class="stage active" data-stage="1" onclick="selectStage(1)">
+        <div class="stage-num">01</div>
+        <div class="stage-content">
+          <div class="stage-title">SQL & Syntax Differences</div>
+          <div class="stage-sub">Familiar territory, new rules</div>
+          <div class="stage-pills">
+            <span class="pill">ROWNUM</span>
+            <span class="pill">DUAL</span>
+            <span class="pill">NVL</span>
+            <span class="pill">TO_DATE</span>
+          </div>
+        </div>
+      </div>
+      <div class="stage" data-stage="2" onclick="selectStage(2)">
+        <div class="stage-num">02</div>
+        <div class="stage-content">
+          <div class="stage-title">Data Types & Schema Objects</div>
+          <div class="stage-sub">How Oracle stores & organizes</div>
+          <div class="stage-pills">
+            <span class="pill">VARCHAR2</span>
+            <span class="pill">NUMBER</span>
+            <span class="pill">SEQUENCE</span>
+            <span class="pill">SYNONYM</span>
+          </div>
+        </div>
+      </div>
+      <div class="stage" data-stage="3" onclick="selectStage(3)">
+        <div class="stage-num">03</div>
+        <div class="stage-content">
+          <div class="stage-title">PL/SQL Programming</div>
+          <div class="stage-sub">Oracle's procedural language</div>
+          <div class="stage-pills">
+            <span class="pill">CURSOR</span>
+            <span class="pill">PROCEDURE</span>
+            <span class="pill">PACKAGE</span>
+            <span class="pill">TRIGGER</span>
+          </div>
+        </div>
+      </div>
+      <div class="stage" data-stage="4" onclick="selectStage(4)">
+        <div class="stage-num">04</div>
+        <div class="stage-content">
+          <div class="stage-title">Transactions & Concurrency</div>
+          <div class="stage-sub">MVCC & Oracle locking model</div>
+          <div class="stage-pills">
+            <span class="pill">MVCC</span>
+            <span class="pill">COMMIT</span>
+            <span class="pill">SAVEPOINT</span>
+            <span class="pill">UNDO</span>
+          </div>
+        </div>
+      </div>
+      <div class="stage" data-stage="5" onclick="selectStage(5)">
+        <div class="stage-num">05</div>
+        <div class="stage-content">
+          <div class="stage-title">Performance & Tuning</div>
+          <div class="stage-sub">Indexes, execution plans, hints</div>
+          <div class="stage-pills">
+            <span class="pill">EXPLAIN PLAN</span>
+            <span class="pill">BITMAP INDEX</span>
+            <span class="pill">HINTS</span>
+          </div>
+        </div>
+      </div>
+      <div class="stage" data-stage="6" onclick="selectStage(6)">
+        <div class="stage-num">06</div>
+        <div class="stage-content">
+          <div class="stage-title">Tools & Ecosystem</div>
+          <div class="stage-sub">SQL Developer, SQL*Plus, OEM</div>
+          <div class="stage-pills">
+            <span class="pill">SQL Developer</span>
+            <span class="pill">SQL*Plus</span>
+            <span class="pill">Oracle XE</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-detail" id="stageDetail">
+      <div class="detail-stage-label" id="detailLabel">Stage 01 of 06</div>
+      <div class="detail-title" id="detailTitle">SQL & Syntax Differences</div>
+      <div class="detail-desc" id="detailDesc">Coming from SQL Server, the biggest adjustment is Oracle's SQL dialect. The logic is identical, but the syntax has key differences you'll use every day.</div>
+      <ul class="detail-topics" id="detailTopics">
+        <li>FETCH FIRST N ROWS ONLY instead of TOP N</li>
+        <li>ROWNUM pseudo-column for legacy row limiting</li>
+        <li>DUAL — the one-row dummy table for expressions</li>
+        <li>NVL(x, default) instead of ISNULL(x, default)</li>
+        <li>DECODE and CASE for conditional values</li>
+        <li>TO_DATE / TO_CHAR for date conversion</li>
+        <li>SUBSTR / INSTR instead of SUBSTRING / CHARINDEX</li>
+        <li>String concatenation with || instead of +</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- MODULES -->
+<section class="modules-section" id="modules">
+  <div class="modules-header">
+    <div>
+      <div class="section-tag">Curriculum</div>
+      <h2>All <em>modules</em></h2>
+    </div>
+    <p class="section-desc">Structured lessons from first query to enterprise-grade PL/SQL packages.</p>
+  </div>
+  <div class="modules-grid">
+    <div class="module-card">
+      <div class="module-num">MODULE 01</div>
+      <div class="module-title">Oracle Installation & Environment Setup</div>
+      <div class="module-desc">Install Oracle XE, configure SQL Developer, understand SID vs service name, and connect your first session.</div>
+      <div class="module-meta">
+        <span class="module-level level-beginner">Beginner</span>
+        <span class="module-arrow">→</span>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-num">MODULE 02</div>
+      <div class="module-title">SQL Syntax Translation</div>
+      <div class="module-desc">Side-by-side comparison of SQL Server vs Oracle queries. ROWNUM, DUAL, NVL, date functions, string operations.</div>
+      <div class="module-meta">
+        <span class="module-level level-beginner">Beginner</span>
+        <span class="module-arrow">→</span>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-num">MODULE 03</div>
+      <div class="module-title">Oracle Data Types Deep Dive</div>
+      <div class="module-desc">VARCHAR2 vs CHAR, NUMBER precision, DATE vs TIMESTAMP, LOBs (CLOB, BLOB), and ROWID / ROWNUM.</div>
+      <div class="module-meta">
+        <span class="module-level level-beginner">Beginner</span>
+        <span class="module-arrow">→</span>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-num">MODULE 04</div>
+      <div class="module-title">Sequences, Synonyms & Views</div>
+      <div class="module-desc">Auto-increment using sequences, creating synonyms for schema transparency, materialized views vs regular views.</div>
+      <div class="module-meta">
+        <span class="module-level level-beginner">Beginner</span>
+        <span class="module-arrow">→</span>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-num">MODULE 05</div>
+      <div class="module-title">PL/SQL Basics</div>
+      <div class="module-desc">DECLARE / BEGIN / EXCEPTION / END structure, variable declaration, %TYPE and %ROWTYPE anchoring, DBMS_OUTPUT.</div>
+      <div class="module-meta">
+        <span class="module-level level-intermediate">Intermediate</span>
+        <span class="module-arrow">→</span>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-num">MODULE 06</div>
+      <div class="module-title">Cursors & Loops</div>
+      <div class="module-desc">Implicit vs explicit cursors, cursor FOR loops, REF cursors for dynamic result sets, bulk operations with FORALL.</div>
+      <div class="module-meta">
+        <span class="module-level level-intermediate">Intermediate</span>
+        <span class="module-arrow">→</span>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-num">MODULE 07</div>
+      <div class="module-title">Stored Procedures & Functions</div>
+      <div class="module-desc">CREATE OR REPLACE PROCEDURE, IN / OUT / IN OUT parameters, RETURN values in functions, calling from SQL.</div>
+      <div class="module-meta">
+        <span class="module-level level-intermediate">Intermediate</span>
+        <span class="module-arrow">→</span>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-num">MODULE 08</div>
+      <div class="module-title">Packages</div>
+      <div class="module-desc">Package spec vs body, encapsulation, global package variables, overloading, and built-in Oracle packages (DBMS_*).</div>
+      <div class="module-meta">
+        <span class="module-level level-intermediate">Intermediate</span>
+        <span class="module-arrow">→</span>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-num">MODULE 09</div>
+      <div class="module-title">Triggers</div>
+      <div class="module-desc">Row-level vs statement-level, BEFORE / AFTER / INSTEAD OF, :NEW and :OLD pseudo-records, auditing patterns.</div>
+      <div class="module-meta">
+        <span class="module-level level-intermediate">Intermediate</span>
+        <span class="module-arrow">→</span>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-num">MODULE 10</div>
+      <div class="module-title">Exception Handling</div>
+      <div class="module-desc">Named system exceptions, OTHERS handler, SQLCODE / SQLERRM, user-defined exceptions with RAISE_APPLICATION_ERROR.</div>
+      <div class="module-meta">
+        <span class="module-level level-intermediate">Intermediate</span>
+        <span class="module-arrow">→</span>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-num">MODULE 11</div>
+      <div class="module-title">Transactions & MVCC</div>
+      <div class="module-desc">How Oracle's multi-version concurrency control works, read consistency, undo segments, SAVEPOINT, autonomous transactions.</div>
+      <div class="module-meta">
+        <span class="module-level level-intermediate">Intermediate</span>
+        <span class="module-arrow">→</span>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-num">MODULE 12</div>
+      <div class="module-title">Locking & Deadlocks</div>
+      <div class="module-desc">Row-level locking, NOWAIT / SKIP LOCKED, detecting deadlocks via V$ views, lock escalation behavior.</div>
+      <div class="module-meta">
+        <span class="module-level level-intermediate">Intermediate</span>
+        <span class="module-arrow">→</span>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-num">MODULE 13</div>
+      <div class="module-title">Indexes & Storage</div>
+      <div class="module-desc">B-tree indexes, bitmap indexes, function-based indexes, index-organized tables, partitioned tables.</div>
+      <div class="module-meta">
+        <span class="module-level level-advanced">Advanced</span>
+        <span class="module-arrow">→</span>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-num">MODULE 14</div>
+      <div class="module-title">Query Optimization</div>
+      <div class="module-desc">EXPLAIN PLAN output, autotrace, optimizer hints, statistics gathering with DBMS_STATS, SQL tuning advisor.</div>
+      <div class="module-meta">
+        <span class="module-level level-advanced">Advanced</span>
+        <span class="module-arrow">→</span>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-num">MODULE 15</div>
+      <div class="module-title">Tablespaces & Architecture</div>
+      <div class="module-desc">Oracle physical architecture: SGA/PGA, SYSTEM/SYSAUX tablespaces, datafiles, redo logs, archiving modes.</div>
+      <div class="module-meta">
+        <span class="module-level level-advanced">Advanced</span>
+        <span class="module-arrow">→</span>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-num">MODULE 16</div>
+      <div class="module-title">Security & Privileges</div>
+      <div class="module-desc">System vs object privileges, roles, GRANT / REVOKE, VPD (Virtual Private Database), auditing with AUDIT.</div>
+      <div class="module-meta">
+        <span class="module-level level-advanced">Advanced</span>
+        <span class="module-arrow">→</span>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-num">MODULE 17</div>
+      <div class="module-title">Dynamic SQL & Advanced PL/SQL</div>
+      <div class="module-desc">EXECUTE IMMEDIATE, DBMS_SQL, pipelined functions, table functions, collections (VARRAY, nested tables).</div>
+      <div class="module-meta">
+        <span class="module-level level-advanced">Advanced</span>
+        <span class="module-arrow">→</span>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-num">MODULE 18</div>
+      <div class="module-title">Backup, Recovery & Tools</div>
+      <div class="module-desc">RMAN basics, Data Pump (expdp/impdp), SQL*Loader, Oracle Enterprise Manager, SQL Developer features.</div>
+      <div class="module-meta">
+        <span class="module-level level-advanced">Advanced</span>
+        <span class="module-arrow">→</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CODE EXAMPLES -->
+<section class="examples-section" id="examples">
+  <div class="examples-header">
+    <div class="section-tag">Code Examples</div>
+    <h2>Learn by <em>doing</em></h2>
+    <p class="section-desc" style="margin-top:12px">Real Oracle code with SQL Server comparisons. Copy, run, and experiment.</p>
+  </div>
+  <div class="examples-grid">
+    <div>
+      <div class="examples-tabs">
+        <button class="tab-btn active" onclick="showExample('rowlimit')">Row Limiting</button>
+        <button class="tab-btn" onclick="showExample('dates')">Dates</button>
+        <button class="tab-btn" onclick="showExample('plsql')">PL/SQL Block</button>
+        <button class="tab-btn" onclick="showExample('cursor')">Cursors</button>
+        <button class="tab-btn" onclick="showExample('exception')">Exceptions</button>
+        <button class="tab-btn" onclick="showExample('sequence')">Sequences</button>
+      </div>
+    </div>
+    <div>
+      <!-- Row Limiting -->
+      <div class="code-example active" id="ex-rowlimit">
+        <div class="code-ex-header">
+          <span class="code-ex-title">Row limiting — SQL Server vs Oracle</span>
+          <span>oracle_rowlimit.sql</span>
+        </div>
+        <pre><span class="cm">-- SQL Server (what you know)</span>
+<span class="kw">SELECT</span> <span class="kw">TOP</span> <span class="num">10</span> employee_id, last_name, salary
+<span class="kw">FROM</span> employees
+<span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>;
+
+<span class="cm">-- Oracle 12c+ (recommended)</span>
+<span class="kw">SELECT</span> employee_id, last_name, salary
+<span class="kw">FROM</span> employees
+<span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>
+<span class="fn">FETCH FIRST</span> <span class="num">10</span> <span class="fn">ROWS ONLY</span>;
+
+<span class="cm">-- Oracle legacy (ROWNUM trick)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> (
+  <span class="kw">SELECT</span> employee_id, last_name, salary
+  <span class="kw">FROM</span> employees
+  <span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>
+) <span class="kw">WHERE</span> <span class="fn">ROWNUM</span> &lt;= <span class="num">10</span>;
+
+<span class="cm">-- Pagination (Oracle 12c+)</span>
+<span class="kw">SELECT</span> employee_id, last_name
+<span class="kw">FROM</span> employees
+<span class="kw">ORDER BY</span> employee_id
+<span class="fn">OFFSET</span> <span class="num">20</span> <span class="fn">ROWS FETCH NEXT</span> <span class="num">10</span> <span class="fn">ROWS ONLY</span>;</pre>
+        <div class="code-note">💡 Always use FETCH FIRST for new code. ROWNUM is legacy but common in older codebases.</div>
+      </div>
+
+      <!-- Dates -->
+      <div class="code-example" id="ex-dates">
+        <div class="code-ex-header">
+          <span class="code-ex-title">Date handling in Oracle</span>
+          <span>oracle_dates.sql</span>
+        </div>
+        <pre><span class="cm">-- Current date/time</span>
+<span class="kw">SELECT</span> <span class="fn">SYSDATE</span> <span class="kw">FROM</span> dual;       <span class="cm">-- date + time</span>
+<span class="kw">SELECT</span> <span class="fn">CURRENT_DATE</span> <span class="kw">FROM</span> dual;   <span class="cm">-- session timezone</span>
+<span class="kw">SELECT</span> <span class="fn">SYSTIMESTAMP</span> <span class="kw">FROM</span> dual;   <span class="cm">-- timestamp w/ TZ</span>
+
+<span class="cm">-- Date literals (Oracle way)</span>
+<span class="kw">SELECT</span> <span class="fn">TO_DATE</span>(<span class="str">'2024-01-15'</span>, <span class="str">'YYYY-MM-DD'</span>)
+<span class="kw">FROM</span> dual;
+
+<span class="cm">-- Format output (vs CONVERT in SQL Server)</span>
+<span class="kw">SELECT</span> <span class="fn">TO_CHAR</span>(<span class="fn">SYSDATE</span>, <span class="str">'DD-MON-YYYY HH24:MI:SS'</span>)
+<span class="kw">FROM</span> dual;
+
+<span class="cm">-- Date arithmetic</span>
+<span class="kw">SELECT</span> <span class="fn">SYSDATE</span> + <span class="num">7</span>           <span class="cm">-- add 7 days</span>
+     , <span class="fn">ADD_MONTHS</span>(<span class="fn">SYSDATE</span>, <span class="num">3</span>) <span class="cm">-- add 3 months</span>
+     , <span class="fn">MONTHS_BETWEEN</span>(
+         <span class="fn">TO_DATE</span>(<span class="str">'2024-12-31'</span>,<span class="str">'YYYY-MM-DD'</span>),
+         <span class="fn">SYSDATE</span>)              <span class="cm">-- months difference</span>
+<span class="kw">FROM</span> dual;
+
+<span class="cm">-- Truncate to midnight</span>
+<span class="kw">SELECT</span> <span class="fn">TRUNC</span>(<span class="fn">SYSDATE</span>) <span class="kw">FROM</span> dual;</pre>
+        <div class="code-note">💡 Oracle's DATE type always includes time. Use TRUNC(date) to get midnight. TIMESTAMP has fractional seconds.</div>
+      </div>
+
+      <!-- PL/SQL -->
+      <div class="code-example" id="ex-plsql">
+        <div class="code-ex-header">
+          <span class="code-ex-title">PL/SQL anonymous block structure</span>
+          <span>plsql_basics.sql</span>
+        </div>
+        <pre><span class="cm">-- Basic PL/SQL block (similar to T-SQL BEGIN...END)</span>
+<span class="kw">DECLARE</span>
+  <span class="cm">-- Variable declarations</span>
+  v_emp_name  employees.last_name<span class="fn">%TYPE</span>;
+  v_salary    <span class="fn">NUMBER</span>(<span class="num">10</span>, <span class="num">2</span>);
+  v_dept_id   <span class="fn">PLS_INTEGER</span> := <span class="num">10</span>;
+
+<span class="kw">BEGIN</span>
+  <span class="cm">-- Query into variables</span>
+  <span class="kw">SELECT</span> last_name, salary
+  <span class="kw">INTO</span>   v_emp_name, v_salary
+  <span class="kw">FROM</span>   employees
+  <span class="kw">WHERE</span>  department_id = v_dept_id
+  <span class="kw">AND</span>    <span class="fn">ROWNUM</span> = <span class="num">1</span>;
+
+  <span class="cm">-- Print output (enable with SET SERVEROUTPUT ON)</span>
+  <span class="fn">DBMS_OUTPUT</span>.put_line(
+    <span class="str">'Name: '</span> || v_emp_name ||
+    <span class="str">' | Salary: '</span> || v_salary
+  );
+
+<span class="kw">EXCEPTION</span>
+  <span class="kw">WHEN</span> <span class="fn">NO_DATA_FOUND</span> <span class="kw">THEN</span>
+    <span class="fn">DBMS_OUTPUT</span>.put_line(<span class="str">'No employee found'</span>);
+  <span class="kw">WHEN</span> <span class="fn">OTHERS</span> <span class="kw">THEN</span>
+    <span class="fn">DBMS_OUTPUT</span>.put_line(<span class="fn">SQLERRM</span>);
+<span class="kw">END</span>;
+<span class="kw">/</span></pre>
+        <div class="code-note">💡 The / on its own line executes the PL/SQL block in SQL*Plus and SQL Developer. Enable output with SET SERVEROUTPUT ON.</div>
+      </div>
+
+      <!-- Cursor -->
+      <div class="code-example" id="ex-cursor">
+        <div class="code-ex-header">
+          <span class="code-ex-title">Cursor FOR loop — the Oracle way</span>
+          <span>plsql_cursor.sql</span>
+        </div>
+        <pre><span class="cm">-- Explicit cursor (verbose but explicit)</span>
+<span class="kw">DECLARE</span>
+  <span class="kw">CURSOR</span> c_emps <span class="kw">IS</span>
+    <span class="kw">SELECT</span> employee_id, last_name, salary
+    <span class="kw">FROM</span>   employees
+    <span class="kw">WHERE</span>  department_id = <span class="num">60</span>;
+  r_emp c_emps<span class="fn">%ROWTYPE</span>;
+<span class="kw">BEGIN</span>
+  <span class="kw">OPEN</span> c_emps;
+  <span class="kw">LOOP</span>
+    <span class="kw">FETCH</span> c_emps <span class="kw">INTO</span> r_emp;
+    <span class="kw">EXIT WHEN</span> c_emps<span class="fn">%NOTFOUND</span>;
+    <span class="fn">DBMS_OUTPUT</span>.put_line(r_emp.last_name);
+  <span class="kw">END LOOP</span>;
+  <span class="kw">CLOSE</span> c_emps;
+<span class="kw">END</span>;
+<span class="kw">/</span>
+
+<span class="cm">-- Cursor FOR loop (preferred — no OPEN/FETCH/CLOSE)</span>
+<span class="kw">BEGIN</span>
+  <span class="kw">FOR</span> r <span class="kw">IN</span> (
+    <span class="kw">SELECT</span> employee_id, last_name, salary
+    <span class="kw">FROM</span>   employees
+    <span class="kw">WHERE</span>  department_id = <span class="num">60</span>
+  ) <span class="kw">LOOP</span>
+    <span class="fn">DBMS_OUTPUT</span>.put_line(
+      r.last_name || <span class="str">': '</span> || r.salary
+    );
+  <span class="kw">END LOOP</span>;
+<span class="kw">END</span>;
+<span class="kw">/</span></pre>
+        <div class="code-note">💡 The cursor FOR loop is almost always the right choice. Oracle handles OPEN, FETCH, and CLOSE automatically.</div>
+      </div>
+
+      <!-- Exception -->
+      <div class="code-example" id="ex-exception">
+        <div class="code-ex-header">
+          <span class="code-ex-title">Exception handling patterns</span>
+          <span>plsql_exceptions.sql</span>
+        </div>
+        <pre><span class="cm">-- Named Oracle exceptions</span>
+<span class="kw">BEGIN</span>
+  <span class="kw">SELECT</span> last_name <span class="kw">INTO</span> v_name
+  <span class="kw">FROM</span>   employees
+  <span class="kw">WHERE</span>  employee_id = <span class="num">99999</span>;
+<span class="kw">EXCEPTION</span>
+  <span class="kw">WHEN</span> <span class="fn">NO_DATA_FOUND</span>    <span class="kw">THEN</span> <span class="cm">-- 0 rows returned</span>
+    handle_missing();
+  <span class="kw">WHEN</span> <span class="fn">TOO_MANY_ROWS</span>    <span class="kw">THEN</span> <span class="cm">-- 2+ rows into scalar</span>
+    handle_multiple();
+  <span class="kw">WHEN</span> <span class="fn">DUP_VAL_ON_INDEX</span> <span class="kw">THEN</span> <span class="cm">-- unique constraint</span>
+    handle_duplicate();
+<span class="kw">END</span>;
+<span class="kw">/</span>
+
+<span class="cm">-- Custom errors (like RAISERROR in T-SQL)</span>
+<span class="kw">BEGIN</span>
+  <span class="kw">IF</span> v_salary < <span class="num">0</span> <span class="kw">THEN</span>
+    <span class="fn">RAISE_APPLICATION_ERROR</span>(
+      <span class="num">-20001</span>,  <span class="cm">-- must be -20000 to -20999</span>
+      <span class="str">'Salary cannot be negative: '</span> || v_salary
+    );
+  <span class="kw">END IF</span>;
+<span class="kw">EXCEPTION</span>
+  <span class="kw">WHEN</span> <span class="fn">OTHERS</span> <span class="kw">THEN</span>
+    <span class="fn">DBMS_OUTPUT</span>.put_line(
+      <span class="str">'Error '</span> || <span class="fn">SQLCODE</span> || <span class="str">': '</span> || <span class="fn">SQLERRM</span>
+    );
+    <span class="kw">RAISE</span>;  <span class="cm">-- re-raise after logging</span>
+<span class="kw">END</span>;
+<span class="kw">/</span></pre>
+        <div class="code-note">💡 User-defined error codes must be between -20000 and -20999. SQLCODE and SQLERRM give you the error number and message.</div>
+      </div>
+
+      <!-- Sequence -->
+      <div class="code-example" id="ex-sequence">
+        <div class="code-ex-header">
+          <span class="code-ex-title">Sequences (Oracle's IDENTITY replacement)</span>
+          <span>oracle_sequence.sql</span>
+        </div>
+        <pre><span class="cm">-- SQL Server IDENTITY (what you know)</span>
+<span class="kw">CREATE TABLE</span> orders (
+  order_id <span class="fn">INT</span> <span class="fn">IDENTITY</span>(<span class="num">1</span>,<span class="num">1</span>) <span class="kw">PRIMARY KEY</span>,
+  order_date <span class="fn">DATE</span>
+);
+
+<span class="cm">-- Oracle: create sequence separately</span>
+<span class="kw">CREATE SEQUENCE</span> orders_seq
+  <span class="fn">START WITH</span>     <span class="num">1</span>
+  <span class="fn">INCREMENT BY</span>   <span class="num">1</span>
+  <span class="fn">NOCACHE</span>        <span class="cm">-- or CACHE 20 for performance</span>
+  <span class="fn">NOCYCLE</span>;
+
+<span class="kw">CREATE TABLE</span> orders (
+  order_id   <span class="fn">NUMBER</span> <span class="kw">PRIMARY KEY</span>,
+  order_date <span class="fn">DATE</span>
+);
+
+<span class="cm">-- Insert using sequence</span>
+<span class="kw">INSERT INTO</span> orders (order_id, order_date)
+<span class="kw">VALUES</span> (orders_seq.<span class="fn">NEXTVAL</span>, <span class="fn">SYSDATE</span>);
+
+<span class="cm">-- Oracle 12c+: inline identity (just like SQL Server)</span>
+<span class="kw">CREATE TABLE</span> orders (
+  order_id   <span class="fn">NUMBER</span> <span class="fn">GENERATED ALWAYS AS IDENTITY</span>,
+  order_date <span class="fn">DATE</span>
+);</pre>
+        <div class="code-note">💡 Oracle 12c+ added GENERATED AS IDENTITY, but sequences are still widely used in legacy systems and give you more control.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CHEATSHEET -->
+<section class="cheatsheet-section" id="cheatsheet">
+  <div class="section-tag">Quick Reference</div>
+  <h2>SQL Server → <em>Oracle</em></h2>
+  <p class="section-desc" style="margin-top:12px">The most common translation points when switching from SQL Server to Oracle.</p>
+
+  <div class="cheat-grid">
+    <div class="cheat-card">
+      <div class="cheat-title"><span class="cheat-icon">⚡</span>Query Syntax</div>
+      <div class="cheat-header-labels">
+        <span class="cheat-label">SQL Server</span>
+        <span class="cheat-label">Oracle</span>
+      </div>
+      <div class="cheat-row"><span class="cheat-sqlserver">SELECT TOP 10</span><span class="cheat-oracle">FETCH FIRST 10 ROWS ONLY</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">ISNULL(x, y)</span><span class="cheat-oracle">NVL(x, y)</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">COALESCE(a,b)</span><span class="cheat-oracle">COALESCE(a,b) ✓ same</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">GETDATE()</span><span class="cheat-oracle">SYSDATE</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">GETUTCDATE()</span><span class="cheat-oracle">SYS_EXTRACT_UTC(SYSTIMESTAMP)</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">a + b (strings)</span><span class="cheat-oracle">a || b</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">LEN(str)</span><span class="cheat-oracle">LENGTH(str)</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">CHARINDEX(s,t)</span><span class="cheat-oracle">INSTR(t, s)</span></div>
+    </div>
+    <div class="cheat-card">
+      <div class="cheat-title"><span class="cheat-icon">📦</span>Data Types</div>
+      <div class="cheat-header-labels">
+        <span class="cheat-label">SQL Server</span>
+        <span class="cheat-label">Oracle</span>
+      </div>
+      <div class="cheat-row"><span class="cheat-sqlserver">VARCHAR(n)</span><span class="cheat-oracle">VARCHAR2(n) — use this</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">INT / BIGINT</span><span class="cheat-oracle">NUMBER(10) / NUMBER(19)</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">DECIMAL(p,s)</span><span class="cheat-oracle">NUMBER(p,s)</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">DATETIME</span><span class="cheat-oracle">DATE (includes time)</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">DATETIME2</span><span class="cheat-oracle">TIMESTAMP(6)</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">NVARCHAR(MAX)</span><span class="cheat-oracle">NCLOB</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">VARBINARY(MAX)</span><span class="cheat-oracle">BLOB</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">BIT</span><span class="cheat-oracle">NUMBER(1) or CHAR(1)</span></div>
+    </div>
+    <div class="cheat-card">
+      <div class="cheat-title"><span class="cheat-icon">🔧</span>String Functions</div>
+      <div class="cheat-header-labels">
+        <span class="cheat-label">SQL Server</span>
+        <span class="cheat-label">Oracle</span>
+      </div>
+      <div class="cheat-row"><span class="cheat-sqlserver">SUBSTRING(s,p,n)</span><span class="cheat-oracle">SUBSTR(s, p, n)</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">REPLACE(s,o,n)</span><span class="cheat-oracle">REPLACE(s, o, n) ✓</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">UPPER / LOWER</span><span class="cheat-oracle">UPPER / LOWER ✓</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">LTRIM / RTRIM</span><span class="cheat-oracle">LTRIM / RTRIM ✓</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">LEFT(s, n)</span><span class="cheat-oracle">SUBSTR(s, 1, n)</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">RIGHT(s, n)</span><span class="cheat-oracle">SUBSTR(s, -n)</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">CAST(x AS VARCHAR)</span><span class="cheat-oracle">TO_CHAR(x)</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">STR(num)</span><span class="cheat-oracle">TO_CHAR(num, 'format')</span></div>
+    </div>
+    <div class="cheat-card">
+      <div class="cheat-title"><span class="cheat-icon">📅</span>Date Functions</div>
+      <div class="cheat-header-labels">
+        <span class="cheat-label">SQL Server</span>
+        <span class="cheat-label">Oracle</span>
+      </div>
+      <div class="cheat-row"><span class="cheat-sqlserver">CONVERT(DATE, str)</span><span class="cheat-oracle">TO_DATE(str, fmt)</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">CONVERT(VARCHAR, dt)</span><span class="cheat-oracle">TO_CHAR(dt, fmt)</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">DATEADD(day,7,dt)</span><span class="cheat-oracle">dt + 7</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">DATEADD(month,3,dt)</span><span class="cheat-oracle">ADD_MONTHS(dt, 3)</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">DATEDIFF(day,d1,d2)</span><span class="cheat-oracle">d2 - d1</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">YEAR(dt)</span><span class="cheat-oracle">EXTRACT(YEAR FROM dt)</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">MONTH(dt)</span><span class="cheat-oracle">EXTRACT(MONTH FROM dt)</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">EOMONTH(dt)</span><span class="cheat-oracle">LAST_DAY(dt)</span></div>
+    </div>
+    <div class="cheat-card">
+      <div class="cheat-title"><span class="cheat-icon">⚙️</span>DDL & Objects</div>
+      <div class="cheat-header-labels">
+        <span class="cheat-label">SQL Server</span>
+        <span class="cheat-label">Oracle</span>
+      </div>
+      <div class="cheat-row"><span class="cheat-sqlserver">IDENTITY(1,1)</span><span class="cheat-oracle">GENERATED AS IDENTITY</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">IF OBJECT_ID...</span><span class="cheat-oracle">DROP ... IF EXISTS (12c+)</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">ALTER TABLE ADD</span><span class="cheat-oracle">ALTER TABLE ADD ✓</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">sp_rename</span><span class="cheat-oracle">ALTER TABLE RENAME COL</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">Linked Servers</span><span class="cheat-oracle">DB Links</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">TEMPDB / #temp</span><span class="cheat-oracle">Global Temp Tables</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">Schema.Table</span><span class="cheat-oracle">Owner.Table (same idea)</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">GO (batch separator)</span><span class="cheat-oracle">/ (PL/SQL) or ; (SQL)</span></div>
+    </div>
+    <div class="cheat-card">
+      <div class="cheat-title"><span class="cheat-icon">🏗️</span>Procedural Code</div>
+      <div class="cheat-header-labels">
+        <span class="cheat-label">SQL Server (T-SQL)</span>
+        <span class="cheat-label">Oracle (PL/SQL)</span>
+      </div>
+      <div class="cheat-row"><span class="cheat-sqlserver">DECLARE @var INT</span><span class="cheat-oracle">v_var NUMBER;</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">SET @var = 5</span><span class="cheat-oracle">v_var := 5;</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">IF ... BEGIN...END</span><span class="cheat-oracle">IF ... THEN...END IF</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">WHILE ... BEGIN...END</span><span class="cheat-oracle">WHILE ... LOOP...END LOOP</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">PRINT 'msg'</span><span class="cheat-oracle">DBMS_OUTPUT.put_line('msg')</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">RAISERROR(msg,16,1)</span><span class="cheat-oracle">RAISE_APPLICATION_ERROR(-20001, msg)</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">@@ERROR</span><span class="cheat-oracle">SQLCODE</span></div>
+      <div class="cheat-row"><span class="cheat-sqlserver">TRY...CATCH</span><span class="cheat-oracle">EXCEPTION block</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- RESOURCES -->
+<section class="resources-section" id="resources">
+  <div class="section-tag">Going Further</div>
+  <h2>Tools &amp; <em>resources</em></h2>
+  <p class="section-desc" style="margin-top:12px">Everything you need to practice, test, and go deeper with Oracle.</p>
+  <div class="resources-grid">
+    <div class="resource-card" onclick="window.open('https://livesql.oracle.com','_blank')">
+      <div class="resource-icon">🌐</div>
+      <div class="resource-title">Oracle Live SQL</div>
+      <div class="resource-desc">Run Oracle SQL and PL/SQL in your browser. No installation needed. Includes sample schemas like HR and OE.</div>
+      <div class="resource-link">livesql.oracle.com →</div>
+    </div>
+    <div class="resource-card" onclick="window.open('https://www.oracle.com/database/sqldeveloper/','_blank')">
+      <div class="resource-icon">💻</div>
+      <div class="resource-title">SQL Developer</div>
+      <div class="resource-desc">Oracle's free IDE — the SQL Server Management Studio equivalent. GUI for tables, queries, debugging PL/SQL.</div>
+      <div class="resource-link">oracle.com/sqldeveloper →</div>
+    </div>
+    <div class="resource-card" onclick="window.open('https://www.oracle.com/database/technologies/appdev/xe.html','_blank')">
+      <div class="resource-icon">🗃️</div>
+      <div class="resource-title">Oracle XE (Free)</div>
+      <div class="resource-desc">Oracle Database Express Edition — fully functional, free to install locally. Perfect for learning and development.</div>
+      <div class="resource-link">oracle.com/xe →</div>
+    </div>
+    <div class="resource-card" onclick="window.open('https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/','_blank')">
+      <div class="resource-icon">📖</div>
+      <div class="resource-title">Oracle SQL Reference</div>
+      <div class="resource-desc">The authoritative Oracle SQL reference documentation. Every function, clause, and syntax explained with examples.</div>
+      <div class="resource-link">docs.oracle.com →</div>
+    </div>
+    <div class="resource-card" onclick="window.open('https://docs.oracle.com/en/database/oracle/oracle-database/19/lnpls/','_blank')">
+      <div class="resource-icon">📚</div>
+      <div class="resource-title">PL/SQL Language Reference</div>
+      <div class="resource-desc">Complete PL/SQL documentation covering packages, cursors, collections, dynamic SQL, and performance.</div>
+      <div class="resource-link">PL/SQL docs →</div>
+    </div>
+    <div class="resource-card" onclick="window.open('https://asktom.oracle.com','_blank')">
+      <div class="resource-icon">💬</div>
+      <div class="resource-title">Ask Tom</div>
+      <div class="resource-desc">Oracle expert Q&amp;A archive from Tom Kyte. Thousands of answers to real Oracle questions spanning 20+ years.</div>
+      <div class="resource-link">asktom.oracle.com →</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Oracle<span>DB</span> Teaching</div>
+  <div class="footer-text">Built for SQL Server developers moving to Oracle</div>
+  <div class="footer-links">
+    <a href="#roadmap">Roadmap</a>
+    <a href="#modules">Modules</a>
+    <a href="#examples">Examples</a>
+    <a href="#cheatsheet">Cheatsheet</a>
+  </div>
+</footer>
+
+<script>
+  const stageData = {
+    1: {
+      label: 'Stage 01 of 06',
+      title: 'SQL & Syntax Differences',
+      desc: 'Coming from SQL Server, the biggest adjustment is Oracle\'s SQL dialect. The logic is identical, but the syntax has key differences you\'ll encounter every single day.',
+      topics: [
+        'FETCH FIRST N ROWS ONLY instead of TOP N',
+        'ROWNUM pseudo-column for legacy row limiting',
+        'DUAL — the one-row dummy table for expressions like SELECT SYSDATE FROM dual',
+        'NVL(x, default) and NVL2(x, y, z) instead of ISNULL / IIF',
+        'DECODE and CASE for conditional values',
+        'TO_DATE / TO_CHAR for all date conversion (no implicit casts)',
+        'SUBSTR / INSTR instead of SUBSTRING / CHARINDEX',
+        'String concatenation with || instead of +'
+      ]
+    },
+    2: {
+      label: 'Stage 02 of 06',
+      title: 'Data Types & Schema Objects',
+      desc: 'Oracle\'s type system is stricter and different from SQL Server in several important ways. Getting this right prevents nasty bugs later.',
+      topics: [
+        'VARCHAR2 (not VARCHAR) — the standard variable-length string type',
+        'NUMBER(p,s) replaces INT, BIGINT, DECIMAL, FLOAT',
+        'DATE always includes a time component — use TRUNC() for midnight',
+        'TIMESTAMP(n) for fractional seconds precision',
+        'CLOB / BLOB / NCLOB for large object storage',
+        'SEQUENCES for auto-increment (separate object from the table)',
+        'SYNONYMS for aliasing tables across schemas',
+        'Oracle 12c+ GENERATED AS IDENTITY for IDENTITY-style columns'
+      ]
+    },
+    3: {
+      label: 'Stage 03 of 06',
+      title: 'PL/SQL Programming',
+      desc: 'PL/SQL is Oracle\'s procedural extension to SQL — similar to T-SQL but with a different structure and philosophy. This is where Oracle really differentiates itself.',
+      topics: [
+        'DECLARE / BEGIN / EXCEPTION / END block structure',
+        'Variable declaration and := assignment operator',
+        '%TYPE and %ROWTYPE for anchored variable types',
+        'IF / ELSIF / ELSE / END IF conditionals',
+        'FOR, WHILE, and LOOP constructs',
+        'Explicit and implicit cursors — and cursor FOR loops',
+        'Procedures, Functions, and Packages',
+        'Triggers: row-level and statement-level, :NEW and :OLD'
+      ]
+    },
+    4: {
+      label: 'Stage 04 of 06',
+      title: 'Transactions & Concurrency',
+      desc: 'Oracle\'s transaction model is fundamentally different from SQL Server. Understanding MVCC is critical for writing correct, high-concurrency applications.',
+      topics: [
+        'No auto-commit — every DML needs an explicit COMMIT',
+        'Multi-Version Concurrency Control (MVCC) explained',
+        'Read consistency — queries see a point-in-time snapshot',
+        'Undo segments store old row versions (not a transaction log)',
+        'SAVEPOINT and partial rollbacks',
+        'SELECT FOR UPDATE — pessimistic locking',
+        'NOWAIT and SKIP LOCKED options',
+        'Autonomous transactions with PRAGMA AUTONOMOUS_TRANSACTION'
+      ]
+    },
+    5: {
+      label: 'Stage 05 of 06',
+      title: 'Performance & Tuning',
+      desc: 'Oracle\'s cost-based optimizer is powerful but requires understanding. This stage covers the tools and patterns to diagnose and fix slow queries.',
+      topics: [
+        'EXPLAIN PLAN — reading execution plan output',
+        'SET AUTOTRACE ON in SQL*Plus for inline plans',
+        'B-tree indexes — standard, same as SQL Server',
+        'Bitmap indexes — great for low-cardinality columns in DW',
+        'Function-based indexes — index on expressions',
+        'Optimizer hints: /*+ FULL(t) */ /*+ INDEX(t idx) */',
+        'DBMS_STATS — gathering optimizer statistics',
+        'SQL Tuning Advisor for automated recommendations'
+      ]
+    },
+    6: {
+      label: 'Stage 06 of 06',
+      title: 'Tools & Ecosystem',
+      desc: 'The right tools make all the difference. This stage covers the Oracle toolchain from beginner-friendly GUI tools to powerful command-line utilities.',
+      topics: [
+        'SQL Developer — free GUI IDE, closest to SSMS',
+        'SQL*Plus — command-line interface, universal availability',
+        'Oracle Live SQL — browser-based, no install required',
+        'Oracle XE — free database for local development',
+        'Oracle Enterprise Manager — web-based DBA console',
+        'Data Pump (expdp/impdp) — fast export/import utility',
+        'SQL*Loader — bulk loading external data files',
+        'RMAN — Recovery Manager for backups'
+      ]
+    }
+  };
+
+  function selectStage(n) {
+    document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+    document.querySelector(`.stage[data-stage="${n}"]`).classList.add('active');
+
+    const d = stageData[n];
+    document.getElementById('detailLabel').textContent = d.label;
+    document.getElementById('detailTitle').textContent = d.title;
+    document.getElementById('detailDesc').textContent = d.desc;
+
+    const list = document.getElementById('detailTopics');
+    list.innerHTML = d.topics.map(t => `<li>${t}</li>`).join('');
+  }
+
+  function showExample(id) {
+    document.querySelectorAll('.code-example').forEach(e => e.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('ex-' + id).classList.add('active');
+    event.target.classList.add('active');
+  }
+</script>
+</body>
+</html>
